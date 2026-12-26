@@ -8,7 +8,13 @@ on:
   push:
     branches: ['**']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
+
+# Only superseded PR runs are cancelled. Main, tags, manual jobs remain independent.
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze-test:
@@ -25,6 +31,7 @@ jobs:
       - run: flutter test
 
   build-apk:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: analyze-test
     runs-on: ubuntu-latest
     steps:
