@@ -6,9 +6,14 @@ name: Build & Test (Elementa Monsters)
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# Only superseded PR runs are cancelled. Main, tags, manual jobs remain independent.
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze-test:
